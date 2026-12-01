@@ -1,21 +1,36 @@
 pipeline {
     agent any
+
     environment {
         DOCKER_CREDS = credentials('registry-credentials')
         REGISTRY = 'localhost:5000'
         IMAGE_NAME = 'backend-app'
         IMAGE_TAG = 'latest'
     }
+
     stages {
         stage('Checkout Git') {
-            steps { checkout scm }
+            steps {
+                checkout scm
+            }
         }
+
         stage('Build & Test Maven') {
-            steps { sh 'mvn clean package' }
+            steps {
+                dir('backend') {
+                    sh 'mvn clean package'
+                }
+            }
         }
+
         stage('Docker Build') {
-            steps { sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ." }
+            steps {
+                dir('backend') {
+                    sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
+                }
+            }
         }
+
         stage('Docker Push') {
             steps {
                 sh '''
@@ -25,7 +40,8 @@ pipeline {
                 '''
             }
         }
-        stage('Déploiement MySQL') {
+
+        stage('Deploiement MySQL') {
             steps {
                 sh '''
                     docker rm -f mysql || true
@@ -39,7 +55,8 @@ pipeline {
                 '''
             }
         }
-        stage('Déploiement backend-app') {
+
+        stage('Deploiement backend-app') {
             steps {
                 sh '''
                     docker stop backend-app || true
@@ -54,7 +71,8 @@ pipeline {
                 '''
             }
         }
-        stage('Vérification') {
+
+        stage('Verification') {
             steps {
                 sh 'docker ps'
                 sh 'docker logs backend-app'
