@@ -41,7 +41,7 @@ pipeline {
             }
         }
 
-        stage('Deploiement MySQL') {
+                stage('Deploiement MySQL') {
             steps {
                 sh '''
                     docker rm -f mysql || true
@@ -52,6 +52,7 @@ pipeline {
                     -e MYSQL_USER=devops \
                     -e MYSQL_PASSWORD=devops123 \
                     mysql:8.0
+                    sleep 15
                 '''
             }
         }
