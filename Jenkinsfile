@@ -17,7 +17,7 @@ pipeline {
 
         stage('Build & Test Maven') {
             steps {
-                dir('backend') {
+                dir('backend/spring-boot-devops') {
                     sh 'mvn clean package -DskipTests'
                 }
             }
@@ -25,7 +25,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                dir('backend') {
+                dir('backend/spring-boot-devops') {
                     sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
                 }
             }
@@ -41,7 +41,7 @@ pipeline {
             }
         }
 
-                stage('Deploiement MySQL') {
+        stage('Deploiement MySQL') {
             steps {
                 sh '''
                     docker rm -f mysql || true

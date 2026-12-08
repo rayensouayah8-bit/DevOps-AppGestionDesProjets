@@ -4,17 +4,19 @@
 
 Ce dépôt contient l'application complète (Frontend + Backend) ainsi que la configuration DevOps.
 DevOps-AppGestionDesProjets/
-├── backend/ <-- Application Spring Boot
-│ ├── src/
-│ ├── pom.xml
-│ ├── Dockerfile
-│ └── Jenkinsfile
+├── backend/
+│ └── spring-boot-devops/ <-- Livrable Spring Boot
+│     ├── src/
+│     ├── pom.xml
+│     ├── Dockerfile
+│     ├── Jenkinsfile
+│     └── README.md
 ├── frontend/
 ├── infra/ <-- Configuration Jenkins + Registry
 ├── screenshots/ <-- Captures d'écran Atelier 4
 └── README.md
 
-**Note :** Les fichiers demandés dans le livrable (`src/`, `pom.xml`, `Dockerfile`, `Jenkinsfile`) se trouvent dans le sous-dossier `backend/`, car le projet contient également un frontend. Le pipeline Jenkins est configuré pour pointer vers `backend/Jenkinsfile`.
+**Note :** Les fichiers demandés dans le livrable (`src/`, `pom.xml`, `Dockerfile`, `Jenkinsfile`) se trouvent dans `backend/spring-boot-devops/`. Le pipeline Jenkins à la racine construit ce projet.
 
 ## Atelier 4 - Automatisation CD avec Jenkins
 
