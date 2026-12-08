@@ -4,19 +4,26 @@
 
 Ce dépôt contient l'application complète (Frontend + Backend) ainsi que la configuration DevOps.
 DevOps-AppGestionDesProjets/
-├── backend/
-│ └── spring-boot-devops/ <-- Livrable Spring Boot
-│     ├── src/
-│     ├── pom.xml
-│     ├── Dockerfile
-│     ├── Jenkinsfile
-│     └── README.md
-├── frontend/
-├── infra/ <-- Configuration Jenkins + Registry
-├── screenshots/ <-- Captures d'écran Atelier 4
-└── README.md
+├── backend/ <-- Application Spring Boot et livrables DevOps
+│   ├── src/
+│   ├── target/
+│   ├── infra/ <-- Configuration Jenkins + Registry
+│   ├── screenshots/ <-- Captures d'écran Atelier 4
+│   ├── Dockerfile
+│   ├── Jenkinsfile
+│   ├── pom.xml
+│   └── README.md
+└── frontend/
 
-**Note :** Les fichiers demandés dans le livrable (`src/`, `pom.xml`, `Dockerfile`, `Jenkinsfile`) se trouvent dans `backend/spring-boot-devops/`. Le pipeline Jenkins à la racine construit ce projet.
+Le dépôt contient uniquement `backend/` et `frontend/` à sa racine. Le pipeline
+Jenkins utilise les fichiers de `backend/`; configurez le chemin du script Jenkins
+sur `backend/Jenkinsfile`.
+
+## Build local
+
+Depuis `backend/`, lancer `.\mvnw.cmd clean package -DskipTests`, puis
+`docker build -t backend-app:latest .`. Le Dockerfile utilise
+`eclipse-temurin:25-jre`.
 
 ## Atelier 4 - Automatisation CD avec Jenkins
 
@@ -44,7 +51,7 @@ Le pipeline Jenkins réalise les étapes suivantes :
 - Application Spring Boot démarrée avec succès.
 
 ### Screenshots
-Les captures d'écran sont disponibles dans le dossier `screenshots/` :
+Les captures d'écran sont disponibles dans le dossier `backend/screenshots/` :
 1. Pipeline Jenkins terminé avec le statut SUCCESS
 2. Commande `docker ps` montrant les conteneurs `mysql` et `backend-app`
 3. Logs confirmant le démarrage du backend
