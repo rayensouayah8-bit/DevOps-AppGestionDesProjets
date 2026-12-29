@@ -1,11 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Entreprise } from '../models/entreprise.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EntrepriseService {
   private http = inject(HttpClient);
-  private api = 'http://localhost:8080/entreprise';
+  private api = `${environment.apiUrl}/entreprise`;
 
   getAll()            { return this.http.get<Entreprise[]>(`${this.api}/all`); }
   getById(id: number) { return this.http.get<Entreprise>(`${this.api}/get/${id}`); }

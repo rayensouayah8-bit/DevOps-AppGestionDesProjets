@@ -1,0 +1,2 @@
+# Mots de passe MySQL : applique une fois a la main, jamais dans Git
+mysql/secret.yaml

@@ -15,7 +15,8 @@ DevOps-AppGestionDesProjets/
 │   └── README.md
 └── frontend/
 
-Le dépôt contient uniquement `backend/` et `frontend/` à sa racine. Le pipeline
+Le dépôt contient aussi `k8s/`, `ci/` et le `Jenkinsfile` de validation à sa racine
+(image Kubernetes : `backend/Dockerfile.k8s`). Pour l'Atelier 4, le pipeline
 Jenkins utilise les fichiers de `backend/`; configurez le chemin du script Jenkins
 sur `backend/Jenkinsfile`.
 
@@ -89,3 +90,67 @@ l'analyse SonarQube, l'attente du Quality Gate et le packaging.
 Les URL de SonarQube et du webhook doivent être joignables depuis les services qui
 les appellent : Jenkins doit atteindre SonarQube, et SonarQube doit atteindre
 Jenkins.
+
+## Atelier 7 - Kubernetes avec Minikube
+
+### Objectif
+Installer un cluster Kubernetes à un seul nœud dans la VM Vagrant, vérifier ses
+composants, puis lancer et supprimer un pod de test. L'application du projet
+n'est pas déployée sur Kubernetes dans cet atelier.
+
+### Environnement
+- VM Ubuntu 22.04 (1 CPU, 4000 Mo de RAM), Docker 29.10.1
+- Minikube v1.39.0 avec le driver Docker
+- Kubernetes v1.37.0, kubectl v1.38.0
+
+### Démarrage du cluster
+Dans la VM, avec l'utilisateur `vagrant` et sans `sudo` :
+
+```bash
+minikube start --driver=docker --cpus=1 --memory=2048 --disk-size=20g --force --extra-config=kubeadm.skip-phases=preflight --wait-timeout=30m
+```
+
+Minikube demande normalement 2 CPU. La VM n'en a qu'un, d'où les options `--force`
+et `kubeadm.skip-phases=preflight`. Ce réglage convient à un TP, mais il n'est pas
+recommandé en production. Le premier démarrage a pris environ 11 minutes.
+
+### Vérification
+```bash
+minikube status
+kubectl cluster-info
+kubectl get nodes
+kubectl get pods -n kube-system
+kubectl describe node minikube
+minikube ssh
+```
+
+### Pod de test
+```bash
+kubectl run test-pod --image=nginx --restart=Never
+kubectl get pods
+kubectl describe pod test-pod
+kubectl delete pod test-pod
+```
+
+### Résultats
+- Nœud `minikube` à l'état `Ready`, avec le rôle `control-plane`.
+- Les 8 pods de `kube-system` sont `Running`.
+- `test-pod` a été créé, est passé à l'état `Ready`, puis a été supprimé.
+
+## Redémarrage après `vagrant up`
+
+Les conteneurs ne redémarrent pas seuls. Se connecter avec `vagrant ssh`, puis
+lancer seulement ceux dont on a besoin :
+
+| Besoin | Commande |
+|---|---|
+| Jenkins et SonarQube | `docker start jenkins sonarqube` |
+| Registry privé | `docker start registry` |
+| Application | `docker start mysql`, puis `docker start backend-app` |
+
+Contrôler ensuite avec `docker ps`. Jenkins (`http://192.168.33.10:8081/`) et
+SonarQube (`http://192.168.33.10:9000`) mettent plusieurs minutes à répondre.
+
+La VM a peu de mémoire : avant de lancer Minikube, arrêter Jenkins et SonarQube
+avec `docker stop jenkins sonarqube`. Pour arrêter le cluster sans le supprimer,
+utiliser `minikube stop`.

@@ -1,0 +1,57 @@
+# Environnement CI de la validation, dans Docker Desktop.
+# Demarrage : docker compose -f ci/docker-compose.yml up -d --build
+name: validation-ci
+
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: ci-jenkins
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      KUBECONFIG: /tmp/kubeconfig
+    # Dans le conteneur, 127.0.0.1 n'est pas le PC : on adapte une copie du kubeconfig
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        umask 077 &&
+        sed 's#https://127.0.0.1:#https://kubernetes.docker.internal:#' /kube/config > /tmp/kubeconfig &&
+        umask 022 &&
+        exec /usr/bin/tini -- /usr/local/bin/jenkins.sh
+    extra_hosts:
+      - "kubernetes.docker.internal:host-gateway"
+    group_add:
+      - "0" # acces a docker.sock dans Docker Desktop
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${USERPROFILE}/.kube/config:/kube/config:ro
+
+  sonarqube:
+    image: sonarqube:latest
+    container_name: ci-sonarqube
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+      - sonar_logs:/opt/sonarqube/logs
+
+  # Recoit les webhooks GitHub et les transmet a Jenkins, qui reste prive
+  webhook:
+    image: node:24-alpine
+    container_name: ci-webhook
+    restart: unless-stopped
+    # smee-client enleve le "/" final, Jenkins en a besoin : le parametre le garde
+    command: ["npx", "-y", "smee-client", "--url", "${SMEE_URL:?Definir SMEE_URL dans ci/.env}", "--target", "http://jenkins:8080/github-webhook/?source=smee"]
+    depends_on:
+      - jenkins
+
+volumes:
+  jenkins_home:
+  sonar_data:
+  sonar_extensions:
+  sonar_logs:
