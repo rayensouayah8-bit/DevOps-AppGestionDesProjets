@@ -98,7 +98,7 @@ pipeline {
             steps {
                 sh '''
                     # Met l'image de ce build dans une copie des manifestes
-                    rm -rf k8s-build && cp -r k8s k8s-build
+                    rm -rf k8s-build && cp -r backend/k8s k8s-build
                     sed -i "s#IMAGE_BACKEND#$DOCKERHUB_USR/spring-backend:$TAG#" k8s-build/backend/deployment.yaml
                     sed -i "s#IMAGE_FRONTEND#$DOCKERHUB_USR/angular-frontend:$TAG#" k8s-build/frontend/deployment.yaml
 

@@ -1,5 +1,5 @@
 # Environnement CI de la validation, dans Docker Desktop.
-# Demarrage : docker compose -f ci/docker-compose.yml up -d --build
+# Demarrage : docker compose -f backend/ci/docker-compose.yml up -d --build
 name: validation-ci
 
 services:
@@ -46,7 +46,7 @@ services:
     container_name: ci-webhook
     restart: unless-stopped
     # smee-client enleve le "/" final, Jenkins en a besoin : le parametre le garde
-    command: ["npx", "-y", "smee-client", "--url", "${SMEE_URL:?Definir SMEE_URL dans ci/.env}", "--target", "http://jenkins:8080/github-webhook/?source=smee"]
+    command: ["npx", "-y", "smee-client", "--url", "${SMEE_URL:?Definir SMEE_URL dans backend/ci/.env}", "--target", "http://jenkins:8080/github-webhook/?source=smee"]
     depends_on:
       - jenkins
 

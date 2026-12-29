@@ -2,3 +2,5 @@ screenshots
 infra
 .mvn
 *.md
+ci
+k8s

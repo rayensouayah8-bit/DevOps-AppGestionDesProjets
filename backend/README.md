@@ -8,17 +8,20 @@ DevOps-AppGestionDesProjets/
 │   ├── src/
 │   ├── infra/ <-- Configuration Jenkins + Registry
 │   ├── screenshots/ <-- Captures d'écran Atelier 4
+│   ├── ci/ <-- Jenkins, SonarQube et relais webhook (validation)
+│   ├── k8s/ <-- Manifestes Kubernetes (validation)
 │   ├── Dockerfile
+│   ├── Dockerfile.k8s <-- Image pour Kubernetes (validation)
 │   ├── Jenkinsfile <-- Pipeline CD (Atelier 4)
 │   ├── Jenkinsfile.sonarqube <-- Pipeline qualité (Atelier 6)
+│   ├── Jenkinsfile.validation <-- Pipeline CI/CD complet (validation)
 │   ├── pom.xml
 │   └── README.md
 └── frontend/
 
-Le dépôt contient aussi `k8s/`, `ci/` et le `Jenkinsfile` de validation à sa racine
-(image Kubernetes : `backend/Dockerfile.k8s`). Pour l'Atelier 4, le pipeline
-Jenkins utilise les fichiers de `backend/`; configurez le chemin du script Jenkins
-sur `backend/Jenkinsfile`.
+Le dépôt contient uniquement `backend/` et `frontend/` à sa racine. Dans Jenkins,
+le **Script Path** est `backend/Jenkinsfile` pour l'Atelier 4 et
+`backend/Jenkinsfile.validation` pour le pipeline complet.
 
 ## Build local
 
